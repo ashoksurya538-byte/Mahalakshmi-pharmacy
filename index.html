@@ -335,6 +335,50 @@
             body.is-printing-history #printHistoryArea tr { display: table-row !important; }
             body.is-printing-history #printHistoryArea th, body.is-printing-history #printHistoryArea td { display: table-cell !important; border-bottom: 1px solid #000 !important; padding: 6px !important; }
         }
+
+    /* 📱 మొబైల్ మరియు చిన్న స్క్రీన్‌ల కోసం పక్కా డిజైన్ సెట్టింగ్స్ */
+@media (max-width: 768px) {
+    /* మెయిన్ హెడర్ అడ్డంగా కాకుండా నిలువుగా సర్దుకోవడానికి */
+    header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 15px;
+        padding: 15px !important;
+    }
+
+    header h1 {
+        font-size: 20px !important;
+    }
+
+    /* నావిగేషన్ బటన్స్ ఒకదాని కింద ఒకటి పర్‌ఫెక్ట్‌గా రావడానికి */
+    .nav-buttons {
+        width: 100%;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .nav-buttons button {
+        width: 100%;
+        text-align: center;
+    }
+
+    /* సేల్స్ బాక్సులు స్క్రీన్‌ని బట్టి ఒకదాని కింద ఒకటి రావడానికి */
+    .stats-container {
+        grid-template-columns: 1fr !important;
+        gap: 15px !important;
+    }
+
+    /* మందుల స్టాక్ యాడ్ చేసే బాక్సులు ఇరుగ్గా అవ్వకుండా కరెక్ట్ సైజ్ రావడానికి */
+    .form-group-row {
+        grid-template-columns: 1fr !important;
+        gap: 12px !important;
+    }
+
+    input, select, button {
+        width: 100% !important;
+        box-sizing: border-box;
+    }
+}
     </style>
 </head>
 <body>
