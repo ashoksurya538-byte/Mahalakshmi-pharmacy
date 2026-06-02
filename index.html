@@ -1,0 +1,1366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pharmacy Management System Pro</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background-color: #f4f6f9;
+        }
+        /* Navbar */
+        .navbar {
+            background-color: #007bff;
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        .nav-links button {
+            background-color: #0056b3;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            margin-left: 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .nav-links button:hover, .nav-links button.active {
+            background-color: #004085;
+            outline: 2px solid white;
+        }
+        .notification-container { position: relative; cursor: pointer; font-size: 22px; }
+        .badge { position: absolute; top: -5px; right: -8px; background: #dc3545; color: white; border-radius: 50%; padding: 2px 6px; font-size: 11px; }
+
+        /* Pages System */
+        .page-section { display: none; }
+        .page-section.active-page { display: block; }
+
+        /* Dashboard & Khata Stats Boxes */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+        .khata-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            border-left: 5px solid #007bff;
+        }
+        .stat-card.sales { border-left-color: #28a745; }
+        .stat-card.profit { border-left-color: #ffc107; }
+        .stat-card.khata-due { border-left-color: #dc3545; }
+        .stat-card.khata-cust { border-left-color: #17a2b8; }
+        .stat-card h4 { color: #666; font-size: 14px; margin-bottom: 5px; }
+        .stat-card p { font-size: 24px; font-weight: bold; color: #333; }
+
+        /* Container & Cards */
+        .container {
+            max-width: 1100px;
+            margin: 30px auto;
+            padding: 0 15px;
+        }
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 25px;
+        }
+        .card h3 {
+            color: #333;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #007bff;
+            padding-bottom: 8px;
+        }
+
+        /* Invoice Controls Header Panel */
+        .invoice-controls-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .invoice-filters {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .invoice-filters select {
+            padding: 8px 12px;
+            border: 1px solid #007bff;
+            border-radius: 4px;
+            font-weight: 500;
+            outline: none;
+            cursor: pointer;
+        }
+        .btn-csv-export {
+            background-color: #28a745;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .btn-csv-export:hover {
+            background-color: #218838;
+        }
+
+        /* Form Layouts */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        .form-group label {
+            font-size: 13px;
+            font-weight: bold;
+            color: #555;
+        }
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        .btn-submit {
+            grid-column: span 3;
+            background-color: #28a745;
+            color: white;
+            border: none;
+            padding: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        /* Billing Split Layout */
+        .billing-split {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 20px;
+        }
+        .billing-left {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #e3e6f0;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        /* Tables */
+        .search-box { width: 100%; padding: 12px; border: 1px solid #007bff; border-radius: 4px; margin-bottom: 20px; }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 15px; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #ddd; }
+        th { background-color: #f8f9fa; color: #555; position: sticky; top: 0; z-index: 10; }
+        .low-stock { color: red; font-weight: bold; }
+        
+        .btn-delete { background-color: #dc3545; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; font-size: 12px; }
+        .btn-delete:hover { background-color: #c82333; }
+        
+        .btn-view { background-color: #17a2b8; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; font-size: 12px; margin-right: 5px; font-weight: bold; }
+        .btn-view:hover { background-color: #138496; }
+
+        .btn-pay { background-color: #28a745; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; font-size: 12px; margin-right: 5px; font-weight: bold; }
+        .btn-pay:hover { background-color: #218838; }
+        
+        .btn-history { background-color: #17a2b8; color: white; border: none; padding: 3px 8px; border-radius: 4px; cursor: pointer; font-size: 11px; margin-top: 5px; display: inline-block; font-weight: bold; text-decoration: none;}
+        .btn-history:hover { background-color: #138496; }
+
+        .alerts-dropdown { display: none; position: absolute; top: 55px; right: 30px; background: white; width: 280px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); border-radius: 6px; z-index: 100; padding: 10px; }
+
+        .scrollable-table-container {
+            max-height: 250px;
+            overflow-y: auto;
+            border: 1px solid #e3e6f0;
+            border-radius: 4px;
+            margin-top: 10px;
+        }
+
+        /* Modal popup */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 200;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            width: 85%;
+            max-width: 650px;
+            max-height: 75vh;
+            overflow-y: auto;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+            position: relative;
+        }
+        .close-modal {
+            position: absolute;
+            top: 15px; right: 20px;
+            font-size: 28px;
+            cursor: pointer;
+            color: #aaa;
+            font-weight: bold;
+        }
+        .close-modal:hover { color: #333; }
+
+        .history-total-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #fff5f5;
+            padding: 12px;
+            border-radius: 6px;
+            margin-top: 15px;
+            border: 1px dashed #dc3545;
+        }
+
+        /* 🖨️ FIXED & SAFE PRINT ENGINE */
+        @media print {
+            html, body {
+                background: #ffffff !important;
+                color: #000000 !important;
+                width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                font-size: 11pt !important;
+            }
+            .navbar, .billing-left, .no-print, button, .close-modal, .alerts-dropdown, #dashboardPage, #khataPage, .modal {
+                display: none !important;
+            }
+            .container {
+                max-width: 100% !important;
+                width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                display: block !important;
+            }
+            #billingPage {
+                display: block !important;
+            }
+            .billing-split {
+                display: block !important;
+                width: 100% !important;
+            }
+            #printArea {
+                display: block !important;
+                width: 100% !important;
+                border: none !important;
+                box-shadow: none !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            #printArea table {
+                display: table !important;
+                width: 100% !important;
+                border-collapse: collapse !important;
+                margin-top: 15px !important;
+            }
+            #printArea thead { display: table-header-group !important; }
+            #printArea tr { display: table-row !important; }
+            #printArea th, #printArea td {
+                display: table-cell !important;
+                padding: 8px 5px !important;
+                border-bottom: 1px solid #000000 !important;
+                text-align: left !important;
+            }
+            #printArea th:last-child, #printArea td:last-child {
+                display: none !important;
+            }
+            div[style*="background: #e8f5e9"] {
+                background: #f5f5f5 !important;
+                border: 1px solid #000000 !important;
+                display: flex !important;
+                justify-content: space-between !important;
+                padding: 8px !important;
+            }
+
+            body.is-reprinting-invoice #invoiceViewModal,
+            body.is-reprinting-invoice #invoiceViewModal .modal-content,
+            body.is-reprinting-invoice #invoiceModalTarget {
+                display: block !important;
+                position: absolute !important;
+                top: 0 !important; left: 0 !important; width: 100% !important;
+                box-shadow: none !important; border: none !important;
+            }
+            body.is-printing-history #khataHistoryModal, 
+            body.is-printing-history #printHistoryArea { 
+                display: block !important;
+                position: absolute !important;
+                left: 0 !important; top: 0 !important; width: 100% !important;
+            }
+            body.is-printing-history #printHistoryArea table { display: table !important; width: 100% !important; border-collapse: collapse !important; }
+            body.is-printing-history #printHistoryArea tr { display: table-row !important; }
+            body.is-printing-history #printHistoryArea th, body.is-printing-history #printHistoryArea td { display: table-cell !important; border-bottom: 1px solid #000 !important; padding: 6px !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="navbar">
+        <h2>MAHALAKSHMI MEDICALS 👑</h2>
+        <div class="nav-right">
+            <div class="notification-container" onclick="toggleAlerts()">
+                <span>🔔</span>
+                <span class="badge" id="alertBadge">0</span>
+            </div>
+            <div class="nav-links">
+                <button id="btn-dashboard" class="active" onclick="switchPage('dashboardPage', 'btn-dashboard')">Dashboard</button>
+                <button id="btn-billing" onclick="switchPage('billingPage', 'btn-billing')">Billing Counter</button>
+                <button id="btn-khata" onclick="switchPage('khataPage', 'btn-khata')">Khata Book</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="alerts-dropdown" id="alertsMenu">
+        <h4 style="font-size:14px; border-bottom:1px solid #eee; padding-bottom:5px;">Low Stock Alerts</h4>
+        <div id="alertsList" style="font-size:13px; color:#dc3545; padding-top:5px;"></div>
+    </div>
+
+    <div class="container">
+        
+        <div id="dashboardPage" class="page-section active-page">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h4>Today's Sales</h4>
+                    <p id="statSales">₹0.00</p>
+                </div>
+                <div class="stat-card profit">
+                    <h4>Today's Profit</h4>
+                    <p id="statProfit">₹0.00</p>
+                </div>
+                <div class="stat-card sales">
+                    <h4>Total Unique Medicines</h4>
+                    <p id="statTotalItems">0</p>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h3>Add New Medicine Stock</h3>
+                <form id="medicineForm" class="form-grid">
+                    <div class="form-group">
+                        <input type="text" id="medName" placeholder="Medicine Name (e.g., dolo650)" required>
+                    </div>
+                    <div class="form-group">
+                        <input type="text" id="batchNo" placeholder="Batch Number (Optional)">
+                    </div>
+                    <div class="form-group">
+                        <input type="date" id="expDate" required>
+                    </div>
+                    <div class="form-group">
+                        <input type="number" id="purchasePrice" placeholder="Purchase Cost (Price you paid)" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <input type="number" id="price" placeholder="Selling Price (MRP / Tab)" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <input type="number" id="stockQty" placeholder="Stock Quantity" required>
+                    </div>
+                    <div class="form-group" style="grid-column: span 3;">
+                        <input type="text" id="rackNo" placeholder="Rack Number / Location (e.g., A-1)">
+                    </div>
+                    <button type="submit" class="btn-submit">Add Stock</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h3>Current Inventory ▲</h3>
+                <input type="text" id="searchBar" class="search-box" placeholder="Search by medicine name or rack location...">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Medicine Name</th>
+                            <th>Rack No</th>
+                            <th>Batch</th>
+                            <th>Expiry Date</th>
+                            <th>Stock</th>
+                            <th>Purchase Price</th>
+                            <th>Selling Price</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="inventoryBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="billingPage" class="page-section">
+            <div class="card" style="margin-bottom: 15px;">
+                <h3>🛒 Billing Counter</h3>
+               
+                <div class="billing-split">
+                    <div class="billing-left">
+                        <h4 style="border-bottom: 1px solid #ccc; padding-bottom: 5px; color: #333;">Customer Details</h4>
+                        <div class="form-group">
+                            <label>Customer Name (Optional)</label>
+                            <input type="text" id="billCustName" placeholder="Enter customer name">
+                        </div>
+                        <div class="form-group">
+                            <label>Phone Number (Optional)</label>
+                            <input type="text" id="billCustPhone" placeholder="Enter phone number">
+                        </div>
+
+                        <h4 style="border-bottom: 1px solid #ccc; padding-bottom: 5px; color: #333; margin-top: 10px;">Add Medicine</h4>
+                        <div class="form-group">
+                            <label>Tablet Name</label>
+                            <input type="text" id="billMedInput" list="medSuggestions" oninput="onMedSearchInput()" placeholder="Type medicine name...">
+                            <datalist id="medSuggestions"></datalist>
+                        </div>
+                        <div class="form-group">
+                            <label>Available Stock</label>
+                            <input type="text" id="billStockAvailable" readonly style="background: #e9ecef;" placeholder="0">
+                        </div>
+                        <div class="form-group">
+                            <label>Price (₹ / Tab)</label>
+                            <input type="number" id="billMedPrice" step="0.01" placeholder="0.00">
+                        </div>
+                        <div class="form-group">
+                            <label>Expiry Date</label>
+                            <input type="text" id="billMedExpiry" placeholder="Expiry Date">
+                        </div>
+                        <div class="form-group">
+                            <label>Quantity</label>
+                            <input type="number" id="billQty" min="1" placeholder="How many tabs?">
+                        </div>
+                        <div class="form-group">
+                            <label>Discount (%)</label>
+                            <input type="number" id="billDiscount" min="0" max="100" value="0" oninput="calculateBillTotal()" placeholder="0">
+                        </div>
+                        <button type="button" onclick="addMedicineToBill()" style="width:100%; padding:10px; background:#007bff; color:white; border:none; border-radius:4px; font-weight:bold; cursor:pointer;">
+                            Add to Bill
+                        </button>
+                    </div>
+
+                    <div id="printArea" style="background: white; padding: 20px; border: 1px solid #ddd; border-radius: 8px;">
+                        <div style="text-align: center; margin-bottom: 20px; border-bottom: 2px solid #333; padding-bottom: 10px;">
+                            <h2 style="font-size: 26px; color: #007bff;">MAHALAKSHMI MEDICALS</h2>
+                            <p style="font-size: 14px; font-weight: bold; color: #555;">Main Road, PENUMANTRA</p>
+                            <p style="font-size: 13px; color: #666;">Phone: +91 8639131651</p>
+                            <p style="font-size: 12px; color: #888; margin-top: 5px;" id="billDateDisplay"></p>
+                        </div>
+                        
+                        <div style="margin-bottom: 15px; font-size: 14px; display: flex; justify-content: space-between;">
+                            <p><strong>Customer Name:</strong> <span id="lblCustName">---</span></p>
+                            <p><strong>Phone:</strong> <span id="lblCustPhone">---</span></p>
+                        </div>
+
+                        <table>
+                            <thead>
+                                <tr style="background: #f1f3f5;">
+                                    <th>Tablet Name</th>
+                                    <th>Expiry</th>
+                                    <th>Price</th>
+                                    <th>Qty</th>
+                                    <th>Total</th>
+                                    <th class="btn-delete">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="billItemsBody"></tbody>
+                        </table>
+
+                        <div style="margin-top: 15px; border-top: 1px solid #eee; padding-top: 10px; display: flex; flex-direction: column; align-items: flex-end; gap: 5px;">
+                            <p style="font-size: 14px; color:#555;">Sub Total: <span id="billSubTotalDisplay">₹0.00</span></p>
+                            <p style="font-size: 14px; color:#dc3545;">Discount Given: <span id="billDiscountDisplay">₹0.00</span></p>
+                            <div style="display: flex; justify-content: space-between; align-items: center; background: #e8f5e9; padding: 12px; border-radius: 6px; width: 100%; margin-top: 5px;">
+                                <span style="font-size: 16px; font-weight: bold; color: #2e7d32;">Grand Total:</span>
+                                <span style="font-size: 20px; font-weight: bold; color: #2e7d32;" id="billTotalDisplay">₹0.00</span>
+                            </div>
+                        </div>
+
+                        <button onclick="checkoutAndPrintBill()" style="width: 100%; margin-top: 25px; padding: 12px; background: #28a745; color: white; border: none; border-radius: 4px; font-size: 16px; font-weight: bold; cursor: pointer;">
+                            🖨️ Print Bill (Save & Print)
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card no-print" style="border: 1px solid #e3e6f0; box-shadow: none; padding: 15px;">
+                <div class="invoice-controls-header">
+                    <h3>📋 Previous Invoices</h3>
+                    <div class="invoice-filters">
+                        <select id="invoiceDurationFilter" onchange="filterAndRenderPreviousBills()">
+                            <option value="all">Show All Records</option>
+                            <option value="today">Today's Bills</option>
+                            <option value="weekly">This Week (Last 7 Days)</option>
+                            <option value="monthly">This Month (Last 30 Days)</option>
+                        </select>
+                        <button class="btn-csv-export" onclick="exportFilteredInvoicesToCSV()">📥 Export Report (CSV)</button>
+                    </div>
+                </div>
+                <div class="scrollable-table-container">
+                    <table style="font-size: 13px; margin-bottom: 0;">
+                        <thead>
+                            <tr style="background: #f8f9fa;">
+                                <th>Date & Time</th>
+                                <th>Customer Name</th>
+                                <th>Phone Number</th>
+                                <th>Medicines Sold</th>
+                                <th>Total Bill Amount</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="previousBillsBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div id="khataPage" class="page-section">
+            <div class="khata-stats-grid">
+                <div class="stat-card khata-due">
+                    <h4>Total Outstanding Due</h4>
+                    <p id="khataTotalDueDisplay">₹0.00</p>
+                </div>
+                <div class="stat-card khata-cust">
+                    <h4>Total Khata Customers</h4>
+                    <p id="khataTotalCustomersDisplay">0</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>📖 Khata Book (Credit Account Ledger)</h3>
+                <p style="color: #666; margin-bottom: 20px;">Log due credit entries or manual credit sales for trusted regular customers here.</p>
+                
+                <form id="khataForm" class="form-grid" onsubmit="addKhataCustomer(event)">
+                    <div class="form-group">
+                        <input type="text" id="khataName" placeholder="Customer Name (e.g., Srinivasa Rao)" required>
+                    </div>
+                    <div class="form-group">
+                        <input type="text" id="khataPhone" placeholder="Phone Number (e.g., 9490xxxxxx)">
+                    </div>
+                    <div class="form-group">
+                        <input type="text" id="khataMedName" list="khataMedSuggestions" oninput="onKhataMedInput()" placeholder="Medicine Name (Inventory Linked or Manual)" required>
+                        <datalist id="khataMedSuggestions"></datalist>
+                    </div>
+                    <div class="form-group">
+                        <input type="number" id="khataMedQty" placeholder="Quantity (Optional - e.g., 10)" min="1" oninput="calculateKhataTotal()">
+                    </div>
+                    <div class="form-group">
+                        <input type="number" id="khataMRP" placeholder="MRP Price (₹ / Tab)" step="0.01" oninput="calculateKhataTotal()" required>
+                    </div>
+                    <div class="form-group">
+                        <input type="number" id="khataDiscount" placeholder="Discount (%)" min="0" max="100" value="0" oninput="calculateKhataTotal()" required>
+                    </div>
+                    <div class="form-group" style="grid-column: span 3;">
+                        <label style="font-weight: bold; color: #007bff; font-size: 14px;">Calculated Credit Amount (Net Due):</label>
+                        <input type="text" id="khataAmount" style="background: #e8f5e9; font-weight: bold; color: #2e7d32; font-size: 16px;" readonly placeholder="₹0.00">
+                    </div>
+                    <button type="submit" class="btn-submit" style="background-color: #007bff;">Add to Khata Book</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h3>📋 Customer Account Ledger Records</h3>
+                <input type="text" id="khataSearch" class="search-box" oninput="searchKhata()" placeholder="Search accounts by customer name or phone number...">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Customer Name</th>
+                            <th>Phone Number</th>
+                            <th>Total Due Balance</th>
+                            <th>Last Activity Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="khataTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="modal" id="khataHistoryModal">
+        <div id="printHistoryArea" class="modal-content">
+            <span class="close-modal" onclick="closeKhataHistoryModal()">&times;</span>
+            <h3 id="historyModalTitle" style="border-bottom: 2px solid #17a2b8; padding-bottom: 10px; margin-bottom: 15px; color: #333;">Medicine Purchase History</h3>
+            <table>
+                <thead>
+                    <tr style="background: #f8f9fa;">
+                        <th>Date & Time</th>
+                        <th>Medicine Details (Name & Qty)</th>
+                        <th>Amount Status</th>
+                    </tr>
+                </thead>
+                <tbody id="khataHistoryBody"></tbody>
+            </table>
+            <div class="history-total-container">
+                <span style="font-size: 15px; font-weight: bold; color: #c0272d;">Total Remaining Balance:</span>
+                <span style="font-size: 18px; font-weight: bold; color: #c0272d;" id="historyDueDisplay">₹0.00</span>
+            </div>
+            <div style="text-align: right; margin-top: 15px;" class="no-print">
+                <button onclick="printKhataHistory()" style="padding: 10px 20px; background-color: #17a2b8; color: white; border: none; border-radius: 4px; font-weight: bold; cursor: pointer;">🖨️ Print History</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="invoiceViewModal" class="modal">
+        <div class="modal-content" style="max-width: 500px; border-left: 5px solid #28a745;">
+            <span class="close-modal" onclick="closeInvoiceModal()">&times;</span>
+            <h3 style="color: #333; margin-bottom: 15px; border-bottom: 2px solid #28a745; padding-bottom: 5px;">📄 Invoice Receipt Copy</h3>
+            
+            <div id="invoiceModalTarget" style="font-family: 'Courier New', monospace; font-size: 13px; background: #f8f9fa; padding: 15px; border: 1px dashed #ccc; border-radius: 4px; white-space: pre-wrap; line-height: 1.6;">
+            </div>
+            
+            <div style="text-align: right; margin-top: 15px;" class="no-print">
+                <button onclick="printTargetInvoice()" style="padding: 8px 15px; background: #28a745; color: white; border: none; border-radius: 4px; font-weight: bold; cursor: pointer;">🖨️ Reprint Bill</button>
+            </div>
+        </div>
+    </div>
+
+<script>
+    const API_URL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' 
+        ? 'http://localhost:5000/api' 
+        : `${window.location.origin}/api`;
+
+    let inventoryData = [];
+    let salesHistory = [];
+    let invoiceRecords = [];
+    let khataRecords = [];
+    let currentBillItems = [];
+
+    document.addEventListener("DOMContentLoaded", () => {
+        fetchAllData();
+        setupInvoiceHeader();
+    });
+
+    function parseIndianDate(dateStr) {
+        if (!dateStr) return 0;
+        try {
+            const parts = dateStr.split(',');
+            const dateParts = parts[0].trim().split('/');
+            
+            if (dateParts.length !== 3) return new Date(dateStr).getTime() || 0;
+            
+            const day = parseInt(dateParts[0]);
+            const month = parseInt(dateParts[1]) - 1; 
+            const year = parseInt(dateParts[2]);
+            
+            let hours = 0, minutes = 0, seconds = 0;
+            if (parts[1]) {
+                const timeParts = parts[1].trim().split(' ')[0].split(':');
+                hours = parseInt(timeParts[0]) || 0;
+                minutes = parseInt(timeParts[1]) || 0;
+                seconds = parseInt(timeParts[2]) || 0;
+                
+                if (parts[1].toLowerCase().includes('pm') && hours < 12) hours += 12;
+                if (parts[1].toLowerCase().includes('am') && hours === 12) hours = 0;
+            }
+            
+            return new Date(year, month, day, hours, minutes, seconds).getTime();
+        } catch (e) {
+            return new Date(dateStr).getTime() || 0;
+        }
+    }
+
+    async function fetchAllData() {
+        try {
+            const [resInv, resSales, resInvoices, resKhata] = await Promise.all([
+                fetch(`${API_URL}/inventory`),
+                fetch(`${API_URL}/sales`),
+                fetch(`${API_URL}/invoices`),
+                fetch(`${API_URL}/khata`)
+            ]);
+            
+            inventoryData = await resInv.json();
+            salesHistory = await resSales.json();
+            
+            const rawInvoices = await resInvoices.json();
+            const rawKhata = await resKhata.json();
+
+            invoiceRecords = rawInvoices.sort((a, b) => {
+                const dateA = a.id ? parseInt(a.id) : new Date(a.date || a.dateStr).getTime();
+                const dateB = b.id ? parseInt(b.id) : new Date(b.date || b.dateStr).getTime();
+                return dateB - dateA;
+            });
+
+            khataRecords = rawKhata.sort((a, b) => {
+                const strA = a.lastUpdated || a.last_updated || "";
+                const strB = b.lastUpdated || b.last_updated || "";
+                return parseIndianDate(strB) - parseIndianDate(strA);
+            });
+
+            updateDashboard();
+            filterAndRenderPreviousBills();
+            renderKhataTable();
+        } catch (err) {
+            console.error("Error loading live database sync:", err);
+        }
+    }
+
+    function switchPage(pageId, buttonId) {
+        const sections = document.querySelectorAll('.page-section');
+        sections.forEach(sec => sec.classList.remove('active-page'));
+        document.getElementById(pageId).classList.add('active-page');
+
+        const buttons = document.querySelectorAll('.nav-links button');
+        buttons.forEach(btn => btn.classList.remove('active'));
+        document.getElementById(buttonId).classList.add('active');
+        
+        document.getElementById("alertsMenu").style.display = "none";
+        setupInvoiceHeader();
+        if(pageId === 'khataPage') {
+            updateKhataSummaryBoxes();
+        }
+    }
+
+    function toggleAlerts() {
+        const menu = document.getElementById("alertsMenu");
+        menu.style.display = menu.style.display === "block" ? "none" : "block";
+    }
+
+    function updateDashboard() {
+        renderTable(inventoryData);
+        calculateStats();
+        checkLowStock();
+    }
+
+    function renderTable(data) {
+        const tbody = document.getElementById("inventoryBody");
+        if (!tbody) return;
+        tbody.innerHTML = ""; 
+        
+        data.forEach((item) => {
+            const row = document.createElement("tr");
+            
+            const name = item.name || item.medicine_name || "---";
+            const rack = item.rack || item.rack_no || "---";
+            const batch = item.batch || item.batch_number || "--";
+            const expiry = item.expiry || item.expiry_date || "---";
+            const stock = item.stock !== undefined ? item.stock : (item.quantity || 0);
+            const purchasePrice = item.purchasePrice || item.purchase_price || 0;
+            const price = item.price || item.selling_price || 0;
+            const rowId = item.id;
+
+            const stockClass = stock <= 9 ? "low-stock" : "";
+
+            row.innerHTML = `
+                <td><strong>${name.toUpperCase()}</strong></td>
+                <td>${rack}</td>
+                <td>${batch}</td>
+                <td>${expiry}</td>
+                <td class="${stockClass}">${stock}</td>
+                <td>₹${parseFloat(purchasePrice).toFixed(2)}</td>
+                <td>₹${parseFloat(price).toFixed(2)}</td>
+                <td><button class="btn-delete" onclick="deleteMedicine('${rowId}')">Delete</button></td>
+            `;
+            tbody.appendChild(row);
+        });
+    }
+
+    function calculateStats() {
+        let totalSales = 0;
+        let totalProfit = 0;
+        
+        const now = new Date();
+        const todayISO = now.getFullYear() + '-' + 
+                         String(now.getMonth() + 1).padStart(2, '0') + '-' + 
+                         String(now.getDate()).padStart(2, '0');
+
+        salesHistory.forEach(sale => {
+            let saleDateStr = sale.date || "";
+            if (!saleDateStr) return;
+            
+            if (saleDateStr.startsWith(todayISO)) {
+                const sPrice = parseFloat(sale.selling_price || 0);
+                const pPrice = parseFloat(sale.purchase_price || 0);
+                const qty = parseInt(sale.qty_sold || 0);
+                
+                totalSales += sPrice; 
+                totalProfit += (sPrice - (pPrice * qty));
+            }
+        });
+
+        document.getElementById("statSales").innerText = `₹${totalSales.toFixed(2)}`;
+        document.getElementById("statProfit").innerText = `₹${totalProfit.toFixed(2)}`;
+        document.getElementById("statTotalItems").innerText = inventoryData.length;
+    }
+
+    async function deleteMedicine(id) {
+        if(confirm(`Are you sure you want to delete this medicine from live database?`)) {
+            await fetch(`${API_URL}/inventory/${id}`, { method: 'DELETE' });
+            fetchAllData();
+        }
+    }
+
+    document.getElementById("medicineForm").addEventListener("submit", async function(e) {
+        e.preventDefault(); 
+        const payload = {
+            name: document.getElementById("medName").value.trim(),
+            batch: document.getElementById("batchNo").value.trim(),
+            expiry: document.getElementById("expDate").value,
+            purchasePrice: parseFloat(document.getElementById("purchasePrice").value),
+            price: parseFloat(document.getElementById("price").value),
+            stock: parseInt(document.getElementById("stockQty").value),
+            rack: document.getElementById("rackNo").value.trim()
+        };
+
+        try {
+            const response = await fetch(`${API_URL}/inventory`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            
+            const result = await response.json();
+            if(response.ok && result.success) {
+                document.getElementById("medicineForm").reset();
+                fetchAllData();
+                alert("🎉 Medicine stock updated on cloud successfully!");
+            } else {
+                alert("❌ Sync Error: " + (result.error || "Check backend log."));
+            }
+        } catch(err) {
+            console.error("Network error on inventory insertion:", err);
+            alert("❌ Could not connect to the backend server.");
+        }
+    });
+
+    function checkLowStock() {
+        const alertsList = document.getElementById("alertsList");
+        const alertBadge = document.getElementById("alertBadge");
+        const lowStockItems = inventoryData.filter(item => item.stock <= 9);
+        alertBadge.innerText = lowStockItems.length;
+        alertsList.innerHTML = lowStockItems.length === 0 ? "All stocks are safe!" : "";
+        lowStockItems.forEach(item => { alertsList.innerHTML += `• ${item.name.toUpperCase()} (${item.stock} left)<br>`; });
+    }
+
+    function setupInvoiceHeader() {
+        const now = new Date();
+        document.getElementById("billDateDisplay").innerText = "Date: " + now.toLocaleString();
+        const nameInput = document.getElementById("billCustName");
+        const phoneInput = document.getElementById("billCustPhone");
+
+        nameInput.oninput = (e) => { document.getElementById("lblCustName").innerText = e.target.value.trim() || "---"; };
+        phoneInput.oninput = (e) => { document.getElementById("lblCustPhone").innerText = e.target.value.trim() || "---"; };
+    }
+
+    function onMedSearchInput() {
+        const inputVal = document.getElementById("billMedInput").value.toLowerCase().trim();
+        const datalist = document.getElementById("medSuggestions");
+        datalist.innerHTML = "";
+
+        if(!inputVal) { clearBillingFields(); return; }
+
+        const matches = inventoryData.filter(item => item.name.includes(inputVal) && item.stock > 0);
+        matches.forEach(item => {
+            const opt = document.createElement("option");
+            opt.value = item.name.toUpperCase();
+            datalist.appendChild(opt);
+        });
+
+        const exactMatch = inventoryData.find(item => item.name === inputVal);
+        if(exactMatch) {
+            document.getElementById("billStockAvailable").value = exactMatch.stock;
+            document.getElementById("billMedPrice").value = exactMatch.price; 
+            document.getElementById("billMedExpiry").value = exactMatch.expiry || "---";
+        } else {
+            document.getElementById("billStockAvailable").value = "0 (New Item)";
+        }
+    }
+
+    function clearBillingFields() {
+        document.getElementById("billStockAvailable").value = "0";
+        document.getElementById("billMedPrice").value = "";
+        document.getElementById("billMedExpiry").value = "";
+    }
+
+    function addMedicineToBill() {
+        const medName = document.getElementById("billMedInput").value.trim().toLowerCase();
+        const qty = parseInt(document.getElementById("billQty").value);
+        const customizedPrice = parseFloat(document.getElementById("billMedPrice").value); 
+        let expiryDate = document.getElementById("billMedExpiry").value.trim() || "---";
+        
+        if(!medName) { alert("Please type or select a valid medicine name!"); return; }
+        if(!qty || qty <= 0) { alert("Please specify quantity!"); return; }
+        if(isNaN(customizedPrice) || customizedPrice < 0) { alert("Please give a proper selling price!"); return; }
+
+        const item = inventoryData.find(i => i.name === medName);
+        const existing = currentBillItems.find(b => b.name === medName);
+
+        if(existing) {
+            existing.qtySold += qty;
+            existing.sellingPrice = customizedPrice; 
+        } else {
+            const pPrice = item ? parseFloat(item.purchasePrice || 0) : (customizedPrice * 0.75);
+            const exp = item ? item.expiry : expiryDate;
+
+            currentBillItems.push({
+                name: medName,
+                qtySold: qty,
+                expiry: exp,
+                purchasePrice: pPrice,
+                sellingPrice: customizedPrice 
+            });
+        }
+
+        document.getElementById("billMedInput").value = "";
+        document.getElementById("billQty").value = "";
+        clearBillingFields();
+        renderBillTable();
+    }
+
+    function removeBillItem(index) {
+        currentBillItems.splice(index, 1);
+        renderBillTable();
+    }
+
+    function calculateBillTotal() {
+        let subTotal = 0;
+        currentBillItems.forEach(item => { subTotal += (item.qtySold * item.sellingPrice); });
+        const discountPercent = parseFloat(document.getElementById("billDiscount").value) || 0;
+        const discountAmount = (subTotal * discountPercent) / 100;
+        const grandTotal = subTotal - discountAmount;
+
+        document.getElementById("billSubTotalDisplay").innerText = `₹${subTotal.toFixed(2)}`;
+        document.getElementById("billDiscountDisplay").innerText = `₹${discountAmount.toFixed(2)}`;
+        document.getElementById("billTotalDisplay").innerText = `₹${grandTotal.toFixed(2)}`;
+        return { subTotal, discountAmount, grandTotal };
+    }
+
+    function renderBillTable() {
+        const tbody = document.getElementById("billItemsBody");
+        tbody.innerHTML = "";
+        currentBillItems.forEach((item, index) => {
+            const total = item.qtySold * item.sellingPrice;
+            const row = document.createElement("tr");
+            row.innerHTML = `
+                <td><strong>${item.name.toUpperCase()}</strong></td>
+                <td>${item.expiry}</td>
+                <td>₹${item.sellingPrice.toFixed(2)}</td>
+                <td>${item.qtySold}</td>
+                <td>₹${total.toFixed(2)}</td>
+                <td><button class="btn-delete" onclick="removeBillItem(${index})">Remove</button></td>
+            `;
+            tbody.appendChild(row);
+        });
+        calculateBillTotal();
+    }
+
+    async function checkoutAndPrintBill() {
+        if(currentBillItems.length === 0) { alert("Your invoice is empty!"); return; }
+
+        const custName = document.getElementById("billCustName").value.trim();
+        const custPhone = document.getElementById("billCustPhone").value.trim() || "---";
+        const totals = calculateBillTotal();
+        const discountPercent = parseFloat(document.getElementById("billDiscount").value) || 0;
+        
+        let medicineListString = ""; 
+        currentBillItems.forEach(billItem => { medicineListString += `${billItem.name.toUpperCase()} (${billItem.qtySold} Tabs), `; });
+        medicineListString = medicineListString.replace(/,\s*$/, "");
+
+        const payload = {
+            custName, custPhone, totals, discountPercent, currentBillItems,
+            dateStr: new Date().toLocaleString(), medicineListString
+        };
+
+        try {
+            const res = await fetch(`${API_URL}/checkout`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            if (res.ok) {
+                window.print();
+                currentBillItems = [];
+                document.getElementById("billCustName").value = "";
+                document.getElementById("billCustPhone").value = "";
+                document.getElementById("billDiscount").value = "0";
+                document.getElementById("lblCustName").innerText = "---";
+                document.getElementById("lblCustPhone").innerText = "---";
+                renderBillTable();
+                fetchAllData();
+            } else {
+                alert("❌ Checkout sync failed on cloud.");
+            }
+        } catch (e) {
+            console.error("Delay syncing with cloud database...", e);
+        }
+    }
+
+    function getFilteredInvoices() {
+        if (!invoiceRecords || !Array.isArray(invoiceRecords)) return [];
+        
+        const filterType = document.getElementById("invoiceDurationFilter") ? document.getElementById("invoiceDurationFilter").value : "all";
+        const now = new Date();
+        
+        return invoiceRecords.filter(inv => {
+            if (filterType === 'all') return true;
+            
+            const invDateStr = inv.date || "";
+            if (!invDateStr) return false;
+            
+            const invDate = new Date(invDateStr);
+            if (isNaN(invDate.getTime())) return true;
+            
+            const diffTime = Math.abs(now - invDate);
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            
+            if (filterType === 'today') return now.toDateString() === invDate.toDateString();
+            if (filterType === 'weekly') return diffDays <= 7;
+            if (filterType === 'monthly') return diffDays <= 30;
+            return true;
+        });
+    }
+
+    function filterAndRenderPreviousBills() {
+        const tbody = document.getElementById("previousBillsBody");
+        if (!tbody) return;
+        tbody.innerHTML = "";
+        
+        const filteredData = getFilteredInvoices();
+        
+        if (filteredData.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#999; padding:15px;">No transactions recorded yet.</td></tr>`;
+            return;
+        }
+        
+        filteredData.forEach((inv) => {
+            const row = document.createElement("tr");
+            const rowId = inv.id;
+            const actualIndex = invoiceRecords.findIndex(r => r.id === rowId);
+            
+            const customerName = inv.customer || "Walk-in Customer";
+            const customerPhone = inv.phone || "---";
+            const billTotal = inv.total || 0;
+            const shortItemsStr = inv.medicineListString || "Items Transacted";
+            const invoiceDate = inv.dateStr || "---"; 
+
+            row.innerHTML = `
+                <td>${invoiceDate}</td>
+                <td><strong>${customerName}</strong></td>
+                <td>${customerPhone}</td>
+                <td style="max-width: 250px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #555;">${shortItemsStr}</td>
+                <td style="font-weight:bold; color:#2e7d32;">₹${parseFloat(billTotal).toFixed(2)}</td>
+                <td>
+                    <button class="btn-view" onclick="viewInvoiceDetails(${actualIndex})">View</button>
+                    <button class="btn-delete" onclick="deleteInvoice('${rowId}')">Delete</button>
+                </td>
+            `;
+            tbody.appendChild(row);
+        });
+    }
+
+    function exportFilteredInvoicesToCSV() {
+        const filteredData = getFilteredInvoices();
+        if (filteredData.length === 0) { alert("No invoices found to export!"); return; }
+
+        let csvContent = "data:text/csv;charset=utf-8,";
+        csvContent += "Date and Time,Customer Name,Phone Number,Medicines Sold,Total Bill Amount (INR)\n";
+
+        filteredData.forEach(inv => {
+            const date = `"${(inv.dateStr || '---').replace(/"/g, '""')}"`;
+            const name = `"${(inv.customer || 'Walk-in Customer').replace(/"/g, '""')}"`;
+            const phone = `"${(inv.phone || '---').replace(/"/g, '""')}"`;
+            const meds = `"${(inv.medicineListString || 'Items Details').replace(/"/g, '""')}"`;
+            const total = parseFloat(inv.total || 0).toFixed(2);
+            csvContent += `${date},${name},${phone},${meds},${total}\n`;
+        });
+
+        const filterType = document.getElementById("invoiceDurationFilter").value;
+        const link = document.createElement("a");
+        link.setAttribute("href", encodeURI(csvContent));
+        link.setAttribute("download", `Mahalakshmi_Report_${filterType}.csv`);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+
+    function viewInvoiceDetails(index) {
+        const inv = invoiceRecords[index];
+        const target = document.getElementById("invoiceModalTarget");
+        
+        let receiptHtml = `====================================\n`;
+        receiptHtml += `      MAHALAKSHMI MEDICALS\n`;
+        receiptHtml += `    Main Road, PENUMANTRA\n`;
+        receiptHtml += `====================================\n`;
+        receiptHtml += `Date: ${inv.dateStr || '---'}\n`;
+        receiptHtml += `Cust: ${(inv.customer || 'Regular Customer').toUpperCase()}\n`;
+        receiptHtml += `Phone: ${inv.phone || '---'}\n`;
+        receiptHtml += `------------------------------------\n`;
+        receiptHtml += `Medicines Summary details:\n`;
+        
+        const cleanedMedicines = (inv.medicineListString || "").split(", ").join("\n• ");
+        receiptHtml += `• ${cleanedMedicines}\n`;
+        
+        receiptHtml += `------------------------------------\n`;
+        receiptHtml += `GRAND TOTAL DUE:    ₹${parseFloat(inv.total || 0).toFixed(2)}\n`;
+        receiptHtml += `====================================\n`;
+        receiptHtml += `    Thank you! Visit Again.`;
+
+        target.innerText = receiptHtml;
+        document.getElementById("invoiceViewModal").style.display = "flex";
+    }
+
+    function closeInvoiceModal() {
+        document.getElementById("invoiceViewModal").style.display = "none";
+    }
+
+    function printTargetInvoice() {
+        document.body.classList.add("is-reprinting-invoice");
+        window.print();
+        setTimeout(() => { document.body.classList.remove("is-reprinting-invoice"); }, 500);
+    }
+
+    async function deleteInvoice(id) {
+        if(confirm("Are you sure you want to delete this bill record from database?")) {
+            await fetch(`${API_URL}/invoices/${id}`, { method: 'DELETE' });
+            fetchAllData();
+        }
+    }
+
+    function updateKhataSummaryBoxes() {
+        let overallDue = 0;
+        khataRecords.forEach(cust => { overallDue += parseFloat(cust.dueAmount || 0); });
+        document.getElementById("khataTotalDueDisplay").innerText = `₹${overallDue.toFixed(2)}`;
+        document.getElementById("khataTotalCustomersDisplay").innerText = khataRecords.length;
+    }
+
+    function onKhataMedInput() {
+        const inputVal = document.getElementById("khataMedName").value.toLowerCase().trim();
+        let khataList = document.getElementById("khataMedSuggestions");
+        if(khataList) khataList.innerHTML = "";
+        if(!inputVal) return;
+        const matches = inventoryData.filter(item => item.name.toLowerCase().includes(inputVal));
+        matches.forEach(item => {
+            const opt = document.createElement("option");
+            opt.value = item.name.toUpperCase();
+            if(khataList) khataList.appendChild(opt);
+        });
+        const exactMatch = inventoryData.find(item => item.name.toLowerCase() === inputVal);
+        if(exactMatch) {
+            document.getElementById("khataMRP").value = exactMatch.price;
+            calculateKhataTotal();
+        }
+    }
+
+    function calculateKhataTotal() {
+        const qtyInput = document.getElementById("khataMedQty").value;
+        const qty = qtyInput === "" ? 1 : parseInt(qtyInput) || 0; 
+        const mrp = parseFloat(document.getElementById("khataMRP").value) || 0;
+        const discountPercent = parseFloat(document.getElementById("khataDiscount").value) || 0;
+        const subTotal = qty * mrp;
+        const finalAmount = subTotal - ((subTotal * discountPercent) / 100);
+        document.getElementById("khataAmount").value = finalAmount > 0 ? finalAmount.toFixed(2) : "0.00";
+    }
+
+    function renderKhataTable(filteredData = null) {
+        const tbody = document.getElementById("khataTableBody");
+        if (!tbody) return;
+        tbody.innerHTML = "";
+        
+        const dataToRender = filteredData || khataRecords;
+        
+        if (dataToRender.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#999; padding:15px;">No ledger accounts found.</td></tr>`;
+            updateKhataSummaryBoxes();
+            return;
+        }
+        
+        dataToRender.forEach((cust) => {
+            const rowId = cust.id;
+            const actualIndex = khataRecords.findIndex(r => r.id === rowId);
+            const row = document.createElement("tr");
+            
+            const dueAmt = parseFloat(cust.dueAmount || 0);
+            const dueStyle = dueAmt === 0 ? "color:#28a745; font-weight:bold;" : "color:#dc3545; font-weight:bold;";
+            const dueText = dueAmt === 0 ? "Paid (₹0.00)" : `₹${dueAmt.toFixed(2)}`;
+            
+            const custName = cust.name || "---";
+            const custPhone = cust.phone || "---";
+            const lastDate = cust.lastUpdated || "---";
+
+            row.innerHTML = `
+                <td>
+                    <strong>${custName.toUpperCase()}</strong><br>
+                    <button class="btn-history" onclick="viewKhataHistory(${actualIndex})">📄 View History</button>
+                </td>
+                <td>${custPhone}</td>
+                <td style="${dueStyle}">${dueText}</td>
+                <td style="font-size:12px; color:#666;">${lastDate}</td>
+                <td>
+                    <button class="btn-pay" onclick="updateKhataAmount('${rowId}', ${dueAmt}, '${custName}')">Pay Cash</button>
+                    <button class="btn-delete" onclick="deleteKhataCustomer('${rowId}')">Delete</button>
+                </td>
+            `;
+            tbody.appendChild(row);
+        });
+        updateKhataSummaryBoxes();
+    }
+
+    function viewKhataHistory(index) {
+        const cust = khataRecords[index];
+        if (!cust) return;
+
+        document.getElementById("historyModalTitle").innerText = `📋 ${cust.name.toUpperCase()} - Account Ledger Statement`;
+        
+        const dueAmt = parseFloat(cust.dueAmount || 0);
+        document.getElementById("historyDueDisplay").innerText = `₹${dueAmt.toFixed(2)}`;
+        
+        const tbody = document.getElementById("khataHistoryBody");
+        if (!tbody) return;
+        tbody.innerHTML = "";
+        
+        let historyArray = cust.history;
+        if (typeof historyArray === 'string') {
+            try {
+                historyArray = JSON.parse(historyArray || '[]');
+            } catch (e) {
+                console.error("Error parsing history string:", e);
+                historyArray = [];
+            }
+        }
+        
+        if (!Array.isArray(historyArray) || historyArray.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="3" style="text-align:center; color:#999; padding:10px;">No transaction logs found.</td></tr>`;
+        } else {
+            [...historyArray].reverse().forEach(h => {
+                const row = document.createElement("tr");
+                const amt = parseFloat(h.amount || 0);
+                const isPayment = h.details && (h.details.includes("Received Cash") || h.details.includes("Payment"));
+                
+                let amountStyle = (amt < 0 || isPayment) ? "font-weight:bold; color:#28a745;" : "font-weight:bold; color:#dc3545;";
+                
+                row.innerHTML = `
+                    <td>${h.date || "---"}</td>
+                    <td><strong>${h.details || "Manual Ledger Entry"}</strong> ${h.discount ? `<span style='color:#ffc107; font-size:11px;'>(${h.discount}% Disc)</span>` : ''}</td>
+                    <td style="${amountStyle}">₹${Math.abs(amt).toFixed(2)}</td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+        
+        document.getElementById("khataHistoryModal").style.display = "flex";
+    }
+
+    function closeKhataHistoryModal() { document.getElementById("khataHistoryModal").style.display = "none"; }
+    function printKhataHistory() { document.body.classList.add("is-printing-history"); window.print(); setTimeout(() => { document.body.classList.remove("is-printing-history"); }, 500); }
+
+    async function addKhataCustomer(e) {
+        e.preventDefault();
+        
+        const medName = document.getElementById("khataMedName").value.trim().toUpperCase();
+        const qtyInput = document.getElementById("khataMedQty").value.trim();
+        const mrp = parseFloat(document.getElementById("khataMRP").value) || 0;
+        const discountPercent = parseFloat(document.getElementById("khataDiscount").value) || 0;
+        const finalAmount = parseFloat(document.getElementById("khataAmount").value) || 0;
+        
+        const qty = qtyInput === "" ? 1 : parseInt(qtyInput) || 1;
+
+        let formattedDetails = `${medName} (${qty} Tabs) @ ₹${mrp.toFixed(2)}/Tab`;
+        if (discountPercent > 0) {
+            formattedDetails += ` [Disc: ${discountPercent}%]`;
+        }
+
+        const payload = {
+            nameInput: document.getElementById("khataName").value.trim(),
+            phone: document.getElementById("khataPhone").value.trim(),
+            formattedDetails: formattedDetails, 
+            discountPercent: discountPercent,
+            calculatedAmount: finalAmount,
+            now: new Date().toLocaleString()
+        };
+
+        try {
+            const response = await fetch(`${API_URL}/khata`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            if(response.ok) {
+                document.getElementById("khataForm").reset();
+                document.getElementById("khataAmount").value = "0.00"; 
+                fetchAllData();
+                alert("Khata book ledger history logged clearly inside database!");
+            } else {
+                alert("Failed to sync Khata ledger with cloud server.");
+            }
+        } catch(err) {
+            console.error("Network error on Khata ledger addition:", err);
+        }
+    }
+
+    async function updateKhataAmount(id, currentDue, name) {
+        const payment = prompt(`Customer: ${name.toUpperCase()}\nCurrent Due: ₹${currentDue.toFixed(2)}\nEnter cash payment received:`, "0");
+        if (payment === null) return;
+        const paymentAmount = parseFloat(payment);
+        if (isNaN(paymentAmount) || paymentAmount < 0 || paymentAmount > currentDue) { alert("Invalid amount entered!"); return; }
+
+        const res = await fetch(`${API_URL}/khata/${id}/pay`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ paymentAmount, now: new Date().toLocaleString() })
+        });
+        if (res.ok) {
+            fetchAllData();
+            alert("Ledger cash transaction synced successfully!");
+        } else {
+            alert("❌ Failed to sync payment.");
+        }
+    }
+
+    async function deleteKhataCustomer(id) {
+        if(confirm(`Are you sure you want to permanently delete this customer from Khata cloud book?`)) {
+            await fetch(`${API_URL}/khata/${id}`, { method: 'DELETE' });
+            fetchAllData();
+        }
+    }
+
+    document.getElementById("searchBar").addEventListener("input", function(e) {
+        const searchText = e.target.value.toLowerCase().trim();
+        const filtered = inventoryData.filter(item => {
+            const mName = (item.name || "").toLowerCase();
+            const mRack = (item.rack || "").toLowerCase();
+            return mName.includes(searchText) || mRack.includes(searchText);
+        });
+        renderTable(filtered);
+    });
+
+    window.onclick = function(event) {
+        if (event.target == document.getElementById("khataHistoryModal")) closeKhataHistoryModal();
+        if (event.target == document.getElementById("invoiceViewModal")) closeInvoiceModal();
+    }
+</script>
+</body>
+</html>
